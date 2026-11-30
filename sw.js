@@ -1,5 +1,5 @@
 // Offline cache for the claim archive app. Bump VERSION on every update.
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = "khesarat-" + VERSION;
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
