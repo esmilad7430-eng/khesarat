@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173F63">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>بایگانی مدارک خسارت (آزمایشی)</title>
+<style>
+:root{
+  --bg:#EDF0F3; --surface:#fff; --ink:#12202F; --muted:#5A6A7A; --line:#D3DAE1;
+  --primary:#173F63; --primary-ink:#fff; --ok:#17785A; --ok-bg:#E1F2EB;
+  --partial:#A8650B; --partial-bg:#FBEBD0; --none:#6B7785; --none-bg:#E4E8EC; --danger:#B3261E;
+  --radius:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Vazirmatn","Segoe UI",Tahoma,system-ui,sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2F7FC1;outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--primary);color:var(--primary-ink);display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar h1{font-size:15.5px;margin:0;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{background:transparent;border:0;color:inherit;font-size:13px;padding:6px 10px;border-radius:8px}
+.bar button:active{background:rgba(255,255,255,.15)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:var(--radius);border:1.5px solid var(--primary);background:var(--surface);color:var(--primary);font-weight:600;text-decoration:none}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.block{display:flex;width:100%}
+.btn.small{min-height:38px;padding:0 12px;font-size:12px}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;font-size:12px}
+.chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.case{display:block;text-align:start;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:14px}
+.case+.case{margin-top:10px}
+.case-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.case-wrap+.case-wrap{margin-top:10px}
+.case-wrap .case{border:0;border-radius:0;margin:0}
+.case-wrap .del-row{display:flex;justify-content:flex-end;padding:0 14px 12px}
+.warn{background:#FDECEA;border:1px solid #F1B8B3;border-radius:var(--radius);padding:12px 14px;font-size:12px;color:#7A1A14}
+.okbox{background:var(--ok-bg);border:1px solid #A9D8C6;border-radius:var(--radius);padding:12px 14px;font-size:12px;color:#0F5A43}
+.case b{font-size:14.5px}
+.progress{height:8px;background:var(--none-bg);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress>i{display:block;height:100%;background:var(--ok)}
+.status{font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.partial{background:var(--partial-bg);color:var(--partial)}
+.status.missing{background:var(--none-bg);color:var(--none)}
+.strip{display:grid;grid-template-columns:repeat(22,1fr);gap:3px;margin:10px 0 4px}
+.strip i{height:14px;border-radius:3px;background:var(--none-bg)}
+.strip i.ok{background:var(--ok)} .strip i.partial{background:#E0A13A}
+.group{margin-top:30px;margin-bottom:10px;padding:9px 14px;font-size:19px;font-weight:800;color:var(--primary);background:#DCE7F2;border-radius:10px;border-inline-start:7px solid var(--primary)}
+.group.row{align-items:center}
+.doc{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:64px}
+.doc+.doc{margin-top:8px}
+.doc .no{flex:none;width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14.5px;color:var(--primary)}
+.doc .t{flex:1;min-width:0}
+.doc .t div:first-child{font-weight:600}
+.doc:not(.key){min-height:56px;padding-block:9px}
+.doc:not(.key) .t div:first-child{font-weight:500;font-size:14px;color:#3E4D5C}
+.doc:not(.key) .no{background:transparent;color:var(--muted);font-weight:600}
+.doc.key{border-inline-start:6px solid var(--primary);background:#F1F6FB;min-height:80px}
+.doc.key .t div:first-child{font-weight:800;font-size:17px;color:var(--ink)}
+.doc .muted{font-size:13px}
+.doc .status{font-size:12px}
+.doc.key .no{background:var(--primary);color:var(--primary-ink)}
+.field{display:block}
+.field span{display:block;font-weight:600;margin-bottom:4px}
+.field input,.field textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.field textarea{min-height:80px}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,30,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tile{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--none-bg);border:1px solid var(--line);display:grid;place-items:center;padding:0;font-size:11px;text-align:center}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .n{position:absolute;inset-inline-start:4px;top:4px;background:rgba(18,32,47,.8);color:#fff;border-radius:6px;font-size:11px;padding:0 7px}
+.tile.err{border-color:var(--danger);color:var(--danger)}
+.empty{padding:22px 8px;text-align:center;color:var(--muted)}
+.viewer{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+.viewer .img{flex:1;min-height:0;display:grid;place-items:center}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .acts{display:flex;gap:10px;padding:12px;background:#111}
+.viewer .acts .btn{flex:1}
+.toast{position:fixed;bottom:22px;inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:40;text-align:center}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.info{background:#E7F0F8;border:1px solid #BCD3E7;border-radius:var(--radius);padding:12px 14px;margin-top:12px;font-size:12px}
+.crop{position:fixed;inset:0;z-index:50;background:#0b121a;display:flex;flex-direction:column;color:#fff}
+.crop .top{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));font-weight:700}
+.crop .stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px}
+.crop .wrap2{position:relative;overflow:hidden;touch-action:none;user-select:none}
+.crop canvas{display:block}
+.crop .box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);touch-action:none}
+.crop .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none}
+.crop .h::after{content:"";position:absolute;inset:14px;background:#fff;border-radius:50%;border:2px solid var(--primary)}
+.crop .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#111}
+.crop .btn{border-color:#fff;background:transparent;color:#fff}
+.crop .btn.primary{background:#fff;color:var(--primary)}
+.jd{display:flex;gap:8px}
+.jd select{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:#fff;font:inherit}
+.status.later{background:#E7EEF6;color:#3C5A7A}
+.strip i.later{background:transparent;border:1.5px dashed #9DB0C4}
+.opt{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+.opt input{width:22px;height:22px}
+.miss{margin:0;padding-inline-start:20px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<main id="main"></main>
+<div id="layer"></div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const fa = n => Number(n).toLocaleString("fa-IR");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GROUPS = {culprit:"مقصر", accident:"حادثه", victim:"زیان‌دیده", victim2:"زیان‌دیده‌ی دوم", victim3:"زیان‌دیده‌ی سوم", victim4:"زیان‌دیده‌ی چهارم", expert:"کارشناسی", payment:"مالی و تسویه", final:"برگه‌های نهایی"};
+const SOURCES = {customer:"از مشتری", system:"از سامانه", field:"کارشناس"};
+const STATUS = {ok:"کامل", partial:"ناقص", missing:"دریافت نشده"};
+
+/* [no, title, group, source, min, max] */
+const DOCS0 = [
+  [1,"بیمه‌نامه مقصر","culprit","system",1,null],
+  [2,"صورت‌حساب مقصر","culprit","system",1,null],
+  [3,"استعلام سنهاب مقصر","culprit","system",1,null],
+  [4,"گواهینامه مقصر (پشت و رو)","culprit","customer",2,null],
+  [5,"کارت ملی مقصر","culprit","customer",1,null],
+  [6,"کارت خودرو مقصر (پشت و رو)","culprit","customer",2,null],
+  [7,"برگ سبز مقصر","culprit","customer",1,null],
+  [8,"تصاویر خودروی مقصر","culprit","field",5,10],
+  [9,"برگه اعلام حادثه","accident","customer",1,null],
+  [10,"کروکی یا گزارش پلیس","accident","customer",1,5],
+  [11,"استعلام سنهاب زیان‌دیده","victim","system",1,null],
+  [12,"گواهینامه زیان‌دیده (پشت و رو)","victim","customer",2,null],
+  [13,"کارت ملی زیان‌دیده","victim","customer",1,null],
+  [14,"کارت خودرو زیان‌دیده (پشت و رو)","victim","customer",2,null],
+  [15,"برگ سبز زیان‌دیده","victim","customer",1,null],
+  [16,"تصاویر خودروی زیان‌دیده","victim","field",5,10],
+  [17,"فاکتورهای زیان‌دیده","victim","customer",1,null],
+  [18,"برگه کارشناسی","expert","field",1,null],
+  [19,"برگه کارشناسی افت قیمت و کارشناسی رنگ","expert","field",1,null],
+  [20,"رسید وجه","payment","system",1,null],
+  [21,"برگه نهایی صورت‌حساب","payment","system",1,null],
+  [22,"برگه تسویه‌حساب","payment","system",1,null],
+].map(d => ({no:d[0], title:d[1], group:d[2], source:d[3], min:d[4], max:d[5],
+  kind: [1,2,3,11,21,22].includes(d[0]) ? "sys" : ([7,15].includes(d[0]) ? "opt" : "req")}));
+const MAX_VICTIMS = 4, VNUM = ["", "", "دوم", "سوم", "چهارم"];
+const KEY_DOCS = [4, 5, 6, 8, 9, 12, 13, 14, 16]; // photographed in front of the client: shown bigger and highlighted
+const PAIR = [4, 6, 12, 14]; // front+back documents: two photos are merged side by side into one image
+const DOCS = (() => {
+  const out = [], mk = (d, o) => ({...d, vi: 1, fin: false, ...o});
+  for (const d of DOCS0.filter(d => d.no <= 20)) out.push(mk(d, {base: d.no}));
+  for (let v = 2; v <= MAX_VICTIMS; v++) DOCS0.filter(x => x.no >= 11 && x.no <= 20).forEach((e, i) => {
+    const t = e.title.includes("زیان‌دیده") ? e.title.replace("زیان‌دیده", "زیان‌دیده " + VNUM[v]) : (e.no === 20 ? "رسید وجه زیان‌دیده " + VNUM[v] : e.title + " " + VNUM[v]);
+    out.push(mk(e, {no: v * 100 + e.no, title: t, group: "victim" + v, vi: v, base: 20 + (v - 2) * 10 + i + 1}));
+  });
+  for (const d of DOCS0.filter(d => d.no >= 21)) out.push(mk(d, {base: d.no, fin: true, group: "final"}));
+  out.forEach((d, i) => { d.ord = i; d.pair = PAIR.includes(d.no % 100); if (d.pair) d.min = 1; d.key = KEY_DOCS.includes(d.no % 100); });
+  return out;
+})();
+const DOC = no => DOCS.find(d => d.no === no);
+const nVict = c => 1 + ((c && c.vx) || []).length;
+const vis = (d, c) => d.vi <= nVict(c);
+/* shown number: the final sheets move down when more injured parties are added (21,22 -> 31,32 ...) */
+const baseOf = d => d.fin ? 20 + 10 * (nVict(CASE) - 1) + (d.no - 20) : d.base;
+/* kind: req = must be collected; opt = only in some cases (green sheet); sys = taken from the insurance system on the computer later */
+
+/* ---------- storage (IndexedDB, inside this phone's browser) ---------- */
+let DBP = null;
+function openDb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("claim-archive", 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore("cases", {keyPath: "id"});
+      d.createObjectStore("files", {keyPath: "id", autoIncrement: true}).createIndex("byCase", "caseId");
+    };
+    r.onsuccess = () => {
+      const d = r.result;
+      d.onclose = () => { DBP = null; };                       // browser closed the connection (memory, background)
+      d.onversionchange = () => { d.close(); DBP = null; };
+      res(d);
+    };
+    r.onerror = () => rej(r.error || new Error("open failed"));
+    r.onblocked = () => rej(new Error("blocked"));
+  });
+}
+function db() {
+  if (DBP) return DBP;
+  DBP = (async () => {
+    for (let i = 0; ; i++) {                                    // transient failures: retry before giving up
+      try { return await openDb(); }
+      catch (e) { if (i >= 3) { DBP = null; throw e; } await new Promise(r => setTimeout(r, 400 * (i + 1))); }
+    }
+  })();
+  return DBP;
+}
+async function dbTx(names, mode) {
+  try { return (await db()).transaction(names, mode); }
+  catch (e) {
+    if (e && e.name === "InvalidStateError") { DBP = null; return (await db()).transaction(names, mode); } // closed connection: reopen once
+    throw e;
+  }
+}
+function req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function store(name, mode = "readonly") { return (await dbTx(name, mode)).objectStore(name); }
+const allCases = async () => req((await store("cases")).getAll());
+const getCase = async id => req((await store("cases")).get(id));
+const putCase = async c => req((await store("cases", "readwrite")).put(c));
+const caseFiles = async id => req((await store("files")).index("byCase").getAll(id));
+const addFile = async f => req((await store("files", "readwrite")).add(f));
+const putFile = async f => req((await store("files", "readwrite")).put(f));
+
+/* ---------- helpers ---------- */
+const BAD = /[<>:"\/\\|?*\u0000-\u001f]/g;
+const clean = (t, n = 40) => String(t || "").replace(BAD, "").replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, "").trim().replace(/\s+/g, "-").replace(/^[. -]+|[. -]+$/g, "").slice(0, n);
+const docSlug = t => clean(t.replace(/[()]/g, ""), 60);
+const pad = n => String(n).padStart(2, "0");
+const fileName = (r) => { const d = DOC(r.no); return `${pad(baseOf(d))}-${docSlug(d.title)}_${r.k}.${r.ext}`; };
+const byDoc = (a, b) => (DOC(a.no).ord - DOC(b.no).ord) || a.k - b.k;
+function jalaliStr(d) {
+  const p = new Intl.DateTimeFormat("fa-IR-u-nu-latn", {year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(d);
+  const g = t => p.find(x => x.type === t).value;
+  return `${g("year")}-${g("month")}-${g("day")}`;
+}
+const MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const todayFa = () => jalaliStr(new Date());
+function jalaliMonthLen(y, m) {
+  if (m <= 6) return 31;
+  if (m <= 11) return 30;
+  for (let d = 17; d <= 23; d++) { // Esfand: find 1 Farvardin of next year, look at the day before it
+    const g = new Date(y + 1 + 621, 2, d, 12);
+    if (jalaliStr(g) === `${y + 1}-01-01`) return +jalaliStr(new Date(g.getTime() - 864e5)).slice(8);
+  }
+  return 29;
+}
+function jdateHtml(id, fa) {
+  const [y, m, d] = String(fa || todayFa()).split("-").map(Number), cy = +todayFa().slice(0, 4);
+  const opt = (v, label, cur) => `<option value="${v}"${v === cur ? " selected" : ""}>${label}</option>`;
+  let ys = "", ds = "", ms = "";
+  for (let v = Math.min(cy - 3, y); v <= Math.max(cy + 1, y); v++) ys += opt(v, fa2(v), y);
+  for (let v = 1; v <= jalaliMonthLen(y, m); v++) ds += opt(v, fa2(v), d);
+  MONTHS.forEach((n, i) => ms += opt(i + 1, n, m));
+  return `<div class="jd" id="${id}"><select id="${id}_d" aria-label="روز">${ds}</select><select id="${id}_m" aria-label="ماه">${ms}</select><select id="${id}_y" aria-label="سال">${ys}</select></div>`;
+}
+const fa2 = n => String(n).replace(/\d/g, c => "۰۱۲۳۴۵۶۷۸۹"[c]);
+function bindJdate(id) {
+  const dS = $("#" + id + "_d"), mS = $("#" + id + "_m"), yS = $("#" + id + "_y");
+  const refill = () => {
+    const len = jalaliMonthLen(+yS.value, +mS.value), cur = Math.min(+dS.value, len);
+    dS.innerHTML = Array.from({length: len}, (_, i) => `<option value="${i + 1}"${i + 1 === cur ? " selected" : ""}>${fa2(i + 1)}</option>`).join("");
+  };
+  mS.onchange = refill; yS.onchange = refill;
+}
+const readJdate = id => `${$("#" + id + "_y").value}-${pad($("#" + id + "_m").value)}-${pad($("#" + id + "_d").value)}`;
+const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const docStatus = (doc, n) => n === 0 ? "missing" : (n >= doc.min ? "ok" : "partial");
+const KIND_LABEL = {opt: "اختیاری", sys: "از سامانه"};
+const stClass = (d, st) => st === "missing" && d.kind !== "req" ? "later" : st;
+const stLabel = (d, st) => st === "missing" && d.kind !== "req" ? KIND_LABEL[d.kind] : STATUS[st];
+const kindNote = d => d.kind === "sys" ? "از سامانه؛ بعداً روی کامپیوتر اضافه می‌شود" : (d.kind === "opt" ? "فقط در برخی پرونده‌ها لازم است" : "");
+const futureName = d => `${pad(baseOf(d))}-${docSlug(d.title)}_1`;
+/* case code = Jalali date as YYMMDD; 2nd visit of the same day = YYMMDD-1, 3rd = YYMMDD-2 ... */
+const codeBase = dateFa => { const d = String(dateFa || "").replace(/\D/g, ""); return d.length === 8 ? d.slice(2) : "000000"; };
+function nextCode(base, used) { if (!used.has(base)) return base; let k = 1; while (used.has(base + "-" + k)) k++; return base + "-" + k; }
+async function assignCodes() {
+  const cs = (await allCases()).sort((a, b) => a.created - b.created);
+  const used = new Set(cs.filter(c => c.code).map(c => c.code));
+  for (const c of cs) if (!c.code) { c.code = nextCode(codeBase(c.date_fa), used); used.add(c.code); await putCase(c); }
+}
+const folderOf = c => c.code || codeBase(c.date_fa);
+/* the appraiser's tag (e.g. first name) starts the folder name so two appraisers never create the same folder: Ali-050912, Ali-050912-1 */
+const cleanTag = t => String(t || "").replace(/[\\/:*?"<>|.\s]+/g, "").slice(0, 12);
+const tagBase = (dateFa, tag) => (tag ? tag + "-" : "") + codeBase(dateFa);
+function metaLines(c) {
+  const cars = (c.car_culprit || c.car_victim) ? `<div class="muted">خودرو: مقصر ${esc(c.car_culprit || "نامشخص")}، زیان‌دیده ${esc(c.car_victim || "نامشخص")}</div>` : "";
+  const more = (c.vx || []).length ? `<div class="muted">زیان‌دیدگان دیگر: ${c.vx.map((x, i) => esc(x.name || ("زیان‌دیده‌ی " + VNUM[i + 2])) + (x.car ? " (" + esc(x.car) + ")" : "")).join("، ")}</div>` : "";
+  return `${more}<div class="muted">کد <bdi><b>${esc(c.code || "")}</b></bdi>${c.number ? "، شماره پرونده " + esc(c.number) : ""}</div>
+    <div class="muted">تاریخ مراجعه ${esc(c.date_fa)}</div>${cars}`;
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+function countsFrom(files) {
+  const m = {};
+  for (const f of files) if (!f.removed && !f.half) (m[f.no] = m[f.no] || []).push(f);
+  for (const k in m) m[k].sort((a, b) => a.k - b.k);
+  return m;
+}
+function sumOf(files, c) {
+  const m = countsFrom(files);
+  let done = 0, partial = 0, total = 0;
+  for (const d of DOCS) {
+    if (d.kind !== "req" || !vis(d, c)) continue;
+    total++;
+    const s = docStatus(d, (m[d.no] || []).length);
+    if (s === "ok") done++; else if (s === "partial") partial++;
+  }
+  return {done, partial, total};
+}
+
+/* ---------- ZIP writer (store, UTF-8 names) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(entries) { // entries: [{name, blob}]
+  const enc = new TextEncoder(), parts = [], central = [];
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let offset = 0;
+  for (const e of entries) {
+    const nameB = enc.encode(e.name);
+    const data = new Uint8Array(await e.blob.arrayBuffer());
+    const crc = crc32(data), size = data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, nameB, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nameB.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(ch.buffer, nameB);
+    offset += 30 + nameB.length + size;
+  }
+  const cdSize = central.reduce((s, b) => s + (b.byteLength ?? b.length), 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], {type: "application/zip"});
+}
+
+/* ---------- state & router ---------- */
+let CASE = null, FILES = [], filter = "all", thumbUrls = [];
+
+function setBar(title, back) {
+  $("#bar").innerHTML = (back ? `<button id="back" aria-label="بازگشت">بازگشت ›</button>` : "") + `<h1>${esc(title)}</h1>`;
+  if (back) $("#back").onclick = () => { location.hash = back; };
+}
+async function route() {
+  closeLayer();
+  const h = location.hash.replace(/^#/, "") || "/";
+  try {
+    await assignCodes();
+    if (h === "/") return await renderHome();
+    if (h === "/new") return renderNew();
+    const m = h.match(/^\/case\/(.+)$/);
+    if (m) return await renderCase(decodeURIComponent(m[1]));
+    location.hash = "#/";
+  } catch (e) {
+    setBar("بایگانی مدارک خسارت");
+    $("#main").innerHTML = `<div class="card stack"><b>ذخیره‌سازی مرورگر در دسترس نیست</b><div class="muted">اگر از حالت خصوصی (Incognito) استفاده می‌کنید، مرورگر را در حالت عادی باز کنید. اگر حافظه‌ی گوشی پر است، فضا خالی کنید. اطلاعات شما پاک نشده است.</div><div class="card" dir="ltr" style="word-break:break-all;font-size:11px">${esc((e && e.name) || "Error")}: ${esc(e && e.message)}</div><button class="btn primary block" id="retry">تلاش دوباره</button></div>`;
+    $("#retry").onclick = () => { DBP = null; route(); };
+  }
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("unhandledrejection", e => { const r = e.reason; toast("خطا: " + ((r && r.message) || r)); });
+
+/* ---------- home ---------- */
+async function renderHome() {
+  setBar("بایگانی مدارک خسارت");
+  try { await cleanOrphans(); } catch (e) {}
+  const cases = await allCases();
+  const rows = [];
+  for (const c of cases) { const f = await caseFiles(c.id); rows.push({...c, ...sumOf(f, c), updated: Math.max(c.created, ...f.map(x => x.created || 0))}); }
+  rows.sort((a, b) => b.updated - a.updated);
+  const list = rows.filter(c => filter === "all" || c.done < c.total);
+  $("#main").innerHTML = `
+    <a class="btn primary block" href="#/new">پرونده‌ی جدید</a>
+    <div class="chips" role="group" aria-label="فیلتر">
+      <button class="chip" aria-pressed="${filter === "all"}" data-f="all">همه (${fa(rows.length)})</button>
+      <button class="chip" aria-pressed="${filter === "open"}" data-f="open">ناقص (${fa(rows.filter(c => c.done < c.total).length)})</button>
+    </div>
+    <div>${list.length ? list.map(caseCard).join("") : `<div class="empty">${rows.length ? "پرونده‌ی ناقصی وجود ندارد." : "هنوز پرونده‌ای ثبت نشده. با «پرونده‌ی جدید» شروع کنید."}</div>`}</div>
+    <div class="info">پرونده‌ها و عکس‌ها داخل مرورگر همین گوشی ذخیره می‌شوند. برای انتقال به کامپیوتر از داخل هر پرونده «ساخت پوشه‌ی ZIP» را بزنید. تا وقتی مطمئن نشده‌اید فایل به کامپیوتر رسیده، داده‌های مرورگر را پاک نکنید.</div>`;
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.f; renderHome(); });
+  document.querySelectorAll(".case").forEach(b => b.onclick = () => { location.hash = "#/case/" + encodeURIComponent(b.dataset.id); });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { const c = await getCase(b.dataset.del); if (c) startDelete(c); });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+}
+function caseCard(c) {
+  const pct = Math.round(c.done / c.total * 100);
+  return `<div class="case-wrap"><button class="case" data-id="${esc(c.id)}">
+    <div class="row"><b style="flex:1">${esc(c.culprit)} و ${esc(c.victim)}</b><span class="status ${c.done === c.total ? "ok" : "partial"}">${c.done === c.total ? "کامل" : "ناقص"}</span></div>
+    ${metaLines(c)}
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="muted" style="margin-top:4px">${fa(c.done)} مدرک ضروری کامل از ${fa(c.total)}${c.partial ? "، " + fa(c.partial) + " ناقص" : ""}</div></button>
+    <div class="del-row"><button class="btn small danger" data-del="${esc(c.id)}">حذف پرونده</button></div></div>`;
+}
+
+/* ---------- new case ---------- */
+function renderNew() {
+  setBar("پرونده‌ی جدید", "#/");
+  $("#main").innerHTML = `<form id="f" class="card stack" autocomplete="off">
+    <label class="field"><span>نام مقصر</span><input name="culprit" required></label>
+    <label class="field"><span>خودروی مقصر (اختیاری)</span><input name="car_culprit" placeholder="مثلاً پراید ۱۳۱"></label>
+    <label class="field"><span>نام زیان‌دیده</span><input name="victim" required></label>
+    <label class="field"><span>خودروی زیان‌دیده (اختیاری)</span><input name="car_victim" placeholder="مثلاً پژو ۲۰۷"></label>
+    <label class="field"><span>شناسه‌ی کارشناس (مثلاً اسم کوچک؛ اول اسم پوشه می‌آید)</span><input name="tag" required maxlength="12" value="${esc(lsGet("userTag") || "")}"></label>
+    <div class="field"><span>تاریخ مراجعه</span>${jdateHtml("jd_new", todayFa())}</div>
+    <label class="field"><span>شماره پرونده (اختیاری)</span><input name="number" inputmode="numeric"></label>
+    <label class="field"><span>یادداشت (اختیاری)</span><textarea name="notes"></textarea></label>
+    <button class="btn primary block" type="submit">ایجاد پرونده</button></form>`;
+  bindJdate("jd_new");
+  $("#f").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (!clean(f.get("culprit")) || !clean(f.get("victim"))) return toast("نام مقصر و زیان‌دیده را وارد کنید");
+    const tag = cleanTag(f.get("tag"));
+    if (!tag) return toast("شناسه‌ی کارشناس را وارد کنید");
+    lsSet("userTag", tag);
+    const c = {tag, id: "c" + Date.now().toString(36), created: Date.now(), culprit: String(f.get("culprit")).trim(), victim: String(f.get("victim")).trim(),
+      car_culprit: String(f.get("car_culprit")).trim(), car_victim: String(f.get("car_victim")).trim(),
+      number: String(f.get("number")).trim(), notes: String(f.get("notes")).trim(),
+      date_fa: readJdate("jd_new")};
+    await assignCodes();
+    c.code = nextCode(tagBase(c.date_fa, c.tag), new Set((await allCases()).map(x => x.code)));
+    await putCase(c);
+    location.hash = "#/case/" + encodeURIComponent(c.id);
+  };
+}
+
+/* ---------- case page ---------- */
+async function renderCase(id) {
+  CASE = await getCase(id);
+  if (!CASE) { location.hash = "#/"; return; }
+  FILES = await caseFiles(id);
+  drawCase();
+}
+const filesOf = no => FILES.filter(f => f.no === no && !f.removed).sort((a, b) => a.k - b.k);
+function drawCase() {
+  const c = CASE, m = countsFrom(FILES), s = sumOf(FILES, c);
+  setBar(`${c.culprit} و ${c.victim}`, "#/");
+  const strip = DOCS.filter(d => vis(d, c)).map(d => { const st = docStatus(d, (m[d.no] || []).length); return `<i class="${st === "missing" ? (d.kind === "req" ? "" : "later") : st}" title="${esc(d.title)}"></i>`; }).join("");
+  const direct = DIR_OK() && !!lsGet("baseName"); // folder already chosen once: the main button saves straight to it
+  let html = `<div class="card stack">
+      ${metaLines(c)}
+      <div><div class="strip" aria-hidden="true">${strip}</div>
+      <b>${fa(s.done)} مدرک ضروری کامل از ${fa(s.total)}</b>
+      <div class="muted">${s.total - s.done - s.partial ? fa(s.total - s.done - s.partial) + " مدرک ضروری دریافت نشده" : "همه‌ی مدارک ضروری دریافت شده"}${s.partial ? "، " + fa(s.partial) + " مدرک ناقص" : ""}</div>
+      <div class="muted">مدارک «از سامانه» و «اختیاری» در درصد تکمیل حساب نمی‌شوند.</div></div>
+      ${direct ? `<button class="btn primary block" id="zip">ذخیره در حافظه‌ی گوشی (حتی با پرونده‌ی ناقص)</button>
+      <button class="btn block" id="zip2">ذخیره به روش‌های دیگر (ZIP و …)</button>` : `<button class="btn primary block" id="zip">ذخیره‌ی پرونده (حتی با پرونده‌ی ناقص)</button>`}
+      <div class="row"><button class="btn small" id="edit">ویرایش مشخصات</button><button class="btn small danger" id="del">حذف پرونده</button></div></div>`;
+  let last = "", addShown = false;
+  const addBtn = nVict(c) < MAX_VICTIMS ? `<button class="btn small block" id="addv" style="margin-top:12px">+ افزودن زیان‌دیده‌ی ${VNUM[nVict(c) + 1]}</button>` : "";
+  for (const d of DOCS) {
+    if (!vis(d, c)) continue;
+    if (d.fin && !addShown) { html += addBtn; addShown = true; }
+    if (d.group !== last) {
+      const nm = d.vi > 1 ? ((c.vx[d.vi - 2] || {}).name || "") : "";
+      const rm = d.vi > 1 && d.vi === nVict(c) ? `<button class="btn small danger" data-rmv="1">حذف</button>` : "";
+      html += `<div class="group row"><span style="flex:1">${GROUPS[d.group]}${nm ? " (" + esc(nm) + ")" : ""}</span>${rm}</div>`; last = d.group;
+    }
+    const n = (m[d.no] || []).length, st = docStatus(d, n), hf = FILES.some(f => f.no === d.no && f.half && !f.removed);
+    const need = d.min > 1 ? `حداقل ${fa(d.min)} تصویر` : "";
+    html += `<button class="doc${d.key ? " key" : ""}" data-no="${d.no}">
+      <span class="no">${fa(baseOf(d))}</span>
+      <span class="t"><div>${esc(d.title)}</div><div class="muted">${SOURCES[d.source]}${n ? "، " + fa(n) + " فایل" : (hf ? "، رو ثبت شد؛ منتظر عکس پشت" : need ? "، " + need : "")}</div></span>
+      <span class="status ${stClass(d, st)}">${stLabel(d, st)}</span></button>`;
+  }
+  $("#main").innerHTML = html;
+  document.querySelectorAll(".doc").forEach(b => b.onclick = () => drawDoc(+b.dataset.no));
+  const av = $("#addv"); if (av) av.onclick = addVictim;
+  const rv = document.querySelector("[data-rmv]"); if (rv) rv.onclick = removeVictim;
+  $("#edit").onclick = editMeta;
+  $("#del").onclick = () => startDelete(CASE);
+  $("#zip").onclick = direct ? () => {
+    const live = FILES.filter(f => !f.removed);
+    if (!live.length) return toast("هنوز فایلی در این پرونده نیست");
+    saveToFolder(live).catch(e => askFolder(live, undefined, "خطای غیرمنتظره", String(e && e.stack || e)));
+  } : exportZip;
+  const z2 = $("#zip2"); if (z2) z2.onclick = exportZip;
+}
+function addVictim() {
+  const v = nVict(CASE) + 1;
+  if (v > MAX_VICTIMS) return;
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="افزودن زیان‌دیده">
+    <b>افزودن زیان‌دیده‌ی ${VNUM[v]}</b>
+    <label class="field"><span>نام زیان‌دیده (اختیاری)</span><input id="av_n"></label>
+    <label class="field"><span>خودروی زیان‌دیده (اختیاری)</span><input id="av_c"></label>
+    <button class="btn primary block" id="av_ok">افزودن</button><button class="btn block" id="av_x">انصراف</button></div></div>`);
+  $("#av_x").onclick = closeLayer;
+  $("#av_ok").onclick = async () => {
+    CASE.vx = (CASE.vx || []).concat({name: $("#av_n").value.trim(), car: $("#av_c").value.trim()});
+    await putCase(CASE); closeLayer(); drawCase(); toast("زیان‌دیده‌ی " + VNUM[v] + " اضافه شد");
+  };
+}
+async function removeVictim() {
+  const v = nVict(CASE);
+  if (v < 2) return;
+  const has = FILES.some(f => !f.removed && DOC(f.no) && DOC(f.no).vi === v);
+  if (has) return toast("اول فایل‌های این زیان‌دیده را حذف کنید");
+  CASE.vx = CASE.vx.slice(0, -1);
+  await putCase(CASE); drawCase(); toast("حذف شد");
+}
+function editMeta() {
+  const c = CASE;
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="ویرایش مشخصات">
+    <b>ویرایش مشخصات</b>
+    <label class="field"><span>نام مقصر</span><input id="m_c" value="${esc(c.culprit)}"></label>
+    <label class="field"><span>خودروی مقصر</span><input id="m_cc" value="${esc(c.car_culprit || "")}"></label>
+    <label class="field"><span>نام زیان‌دیده</span><input id="m_v" value="${esc(c.victim)}"></label>
+    <label class="field"><span>خودروی زیان‌دیده</span><input id="m_cv" value="${esc(c.car_victim || "")}"></label>
+    ${(c.vx || []).map((x, i) => `<label class="field"><span>نام زیان‌دیده‌ی ${VNUM[i + 2]}</span><input id="m_vx${i}" value="${esc(x.name || "")}"></label>
+    <label class="field"><span>خودروی زیان‌دیده‌ی ${VNUM[i + 2]}</span><input id="m_vxc${i}" value="${esc(x.car || "")}"></label>`).join("")}
+    <div class="field"><span>تاریخ مراجعه</span>${jdateHtml("jd_edit", c.date_fa)}</div>
+    <div class="muted">کد پرونده <bdi><b>${esc(c.code || "")}</b></bdi>. تا قبل از ساخت اولین ZIP، با تغییر تاریخ کد هم عوض می‌شود.</div>
+    <label class="field"><span>شماره پرونده</span><input id="m_n" value="${esc(c.number)}" inputmode="numeric"></label>
+    <label class="field"><span>یادداشت</span><textarea id="m_t">${esc(c.notes)}</textarea></label>
+    <button class="btn primary block" id="m_save">ذخیره</button><button class="btn block" id="m_x">بستن</button></div></div>`);
+  bindJdate("jd_edit");
+  $("#m_x").onclick = closeLayer;
+  $("#m_save").onclick = async () => {
+    if (!clean($("#m_c").value) || !clean($("#m_v").value)) return toast("نام مقصر و زیان‌دیده را وارد کنید");
+    Object.assign(CASE, {culprit: $("#m_c").value.trim(), victim: $("#m_v").value.trim(), number: $("#m_n").value.trim(), notes: $("#m_t").value.trim(),
+      car_culprit: $("#m_cc").value.trim(), car_victim: $("#m_cv").value.trim()});
+    if (CASE.vx) CASE.vx = CASE.vx.map((x, i) => ({name: $("#m_vx" + i).value.trim(), car: $("#m_vxc" + i).value.trim()}));
+    const nd = readJdate("jd_edit");
+    if (nd !== CASE.date_fa) {
+      CASE.date_fa = nd;
+      if (!CASE.lastExport) {
+        const used = new Set((await allCases()).filter(x => x.id !== CASE.id).map(x => x.code));
+        CASE.code = nextCode(tagBase(CASE.date_fa, CASE.tag), used);
+      } else toast("تاریخ عوض شد ولی کد تغییر نکرد، چون قبلاً ZIP ساخته‌اید");
+    }
+    await putCase(CASE); closeLayer(); drawCase(); toast("ذخیره شد");
+  };
+}
+
+/* ---------- layers ---------- */
+function revokeThumbs() { thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls = []; }
+function openLayer(html) { $("#layer").innerHTML = html; }
+function closeLayer() { $("#layer").innerHTML = ""; revokeThumbs(); }
+
+/* ---------- document sheet ---------- */
+let pending = [];
+const DELETING = new Set();
+let chain = Promise.resolve();
+let uid = 1;
+
+function drawDoc(no) {
+  revokeThumbs();
+  const d = DOC(no), files = filesOf(no), nm = files.filter(f => !f.half).length, waiting = files.some(f => f.half);
+  const pend = pending.filter(p => p.no === no && p.caseId === CASE.id);
+  const hint = d.max && d.max !== d.min ? `${fa(d.min)} تا ${fa(d.max)} ${d.no === 10 ? "برگ" : "عکس"}` : (d.min > 1 ? `حداقل ${fa(d.min)} تصویر` : "");
+  const tiles = files.map((r, i) => {
+    let inner = "PDF";
+    if (r.ext !== "pdf") { const u = URL.createObjectURL(r.blob); thumbUrls.push(u); inner = `<img src="${u}" alt="">`; }
+    return `<button class="tile" data-id="${r.id}" aria-label="تصویر ${fa(i + 1)}">${inner}<span class="n">${r.half ? "رو" : fa(i + 1)}</span></button>`;
+  }).join("") + pend.map(p => p.state === "err"
+      ? `<button class="tile err" data-retry="${p.id}">ذخیره نشد<br>دوباره بزنید</button>`
+      : `<div class="tile"><div class="spin"></div></div>`).join("");
+  openLayer(`<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-label="${esc(d.title)}">
+    <div class="row"><b style="flex:1;font-size:15.5px">${fa(baseOf(d))}. ${esc(d.title)}</b><span class="status ${stClass(d, docStatus(d, nm))}">${stLabel(d, docStatus(d, nm))}</span></div>
+    <div class="muted">${SOURCES[d.source]}${hint ? "، " + hint : ""}</div>
+    ${d.pair ? `<div class="muted">${waiting ? "عکس رو ثبت شد؛ حالا عکس پشت را بگیرید." : "اول عکس رو، بعد عکس پشت را بگیرید؛ خودکار کنار هم یک عکس می‌شوند."}</div>` : ""}
+    ${d.kind !== "req" ? `<div class="muted">${kindNote(d)}.${d.kind === "sys" ? ` اگر خودتان روی کامپیوتر اضافه می‌کنید، نام فایل را با شماره‌ی <b>${pad(baseOf(d))}</b> شروع کنید تا در ترتیب بنشیند:</div><div class="card" dir="rtl" style="margin-top:6px;word-break:break-all"><bdi>${esc(futureName(d))}</bdi>` : ""}</div>` : ""}
+    ${tiles ? `<div class="grid">${tiles}</div>` : `<div class="empty">هنوز تصویری برای این مدرک ثبت نشده.</div>`}
+    <div class="row" style="gap:8px">
+      <button class="btn primary" style="flex:1" id="cam">دوربین</button>
+      <button class="btn" style="flex:1" id="gal">گالری یا فایل</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="cropopt" ${lsGet("cropAfter") === "1" ? "checked" : ""}>برش و چرخش بعد از هر عکس</label>
+    <button class="btn block" style="margin-top:10px" id="close">بستن</button>
+    <input type="file" id="in_cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="in_gal" accept="image/*,application/pdf" multiple hidden>
+  </div></div>`);
+  const leave = () => { closeLayer(); drawCase(); };
+  $("#close").onclick = leave;
+  $("#bg").onclick = e => { if (e.target.id === "bg") leave(); };
+  $("#cropopt").onchange = e => lsSet("cropAfter", e.target.checked ? "1" : "0");
+  $("#cam").onclick = () => $("#in_cam").click();
+  $("#gal").onclick = () => $("#in_gal").click();
+  for (const id of ["in_cam", "in_gal"]) $("#" + id).onchange = e => { enqueue(no, [...e.target.files]); e.target.value = ""; };
+  document.querySelectorAll("[data-id]").forEach(b => b.onclick = () => viewFile(no, +b.dataset.id));
+  document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => retry(+b.dataset.retry));
+}
+
+async function toJpeg(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); }
+  catch (e) { bmp = await createImageBitmap(file); }
+  const max = 2400, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("x")), "image/jpeg", 0.88));
+}
+async function mergePair(frontBlob, backBlob) { // front on the right, back on the left (right-to-left reading)
+  const a = await blobToCanvas(frontBlob), b = await blobToCanvas(backBlob);
+  const H = Math.min(a.height, b.height), gap = Math.round(H * 0.04);
+  const wa = Math.round(a.width * H / a.height), wb = Math.round(b.width * H / b.height);
+  const W = wa + wb + 3 * gap, HH = H + 2 * gap, s = Math.min(1, 3200 / W);
+  const c = document.createElement("canvas"); c.width = Math.round(W * s); c.height = Math.round(HH * s);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.scale(s, s);
+  g.drawImage(a, gap + wb + gap, gap, wa, H);
+  g.drawImage(b, gap, gap, wb, H);
+  return new Promise((res, rej) => c.toBlob(x => x ? res(x) : rej(new Error("x")), "image/jpeg", 0.88));
+}
+function enqueue(no, files) {
+  for (const f of files) {
+    const p = {id: uid++, no, caseId: CASE.id, state: "wait", file: f, blob: null, ext: "jpg"};
+    pending.push(p);
+    chain = chain.then(() => save(p));
+  }
+  drawDoc(no);
+}
+async function save(p) {
+  if (!pending.includes(p) || DELETING.has(p.caseId)) return; // case was deleted meanwhile
+  p.state = "wait";
+  try {
+    if (!p.blob) {
+      if (p.file.type === "application/pdf" || /\.pdf$/i.test(p.file.name)) { p.blob = p.file; p.ext = "pdf"; }
+      else {
+        let cropped = null;
+        if (lsGet("cropAfter") === "1") cropped = await cropImage(p.file, "new");
+        p.blob = cropped || await toJpeg(p.file); p.ext = "jpg";
+      }
+    }
+    const existing = (await caseFiles(p.caseId)).filter(f => f.no === p.no);
+    const k = 1 + Math.max(0, ...existing.map(f => f.k));
+    if (DELETING.has(p.caseId) || !pending.includes(p)) return; // case is being deleted: write nothing
+    const pairDoc = DOC(p.no).pair && p.ext === "jpg";
+    const half = pairDoc && existing.find(f => f.half && !f.removed);
+    if (half) { half.blob = await mergePair(half.blob, p.blob); half.half = false; half.merged = true; half.created = Date.now(); await putFile(half); }
+    else await addFile({caseId: p.caseId, no: p.no, k, ext: p.ext, blob: p.blob, removed: false, created: Date.now(), half: !!pairDoc});
+    pending = pending.filter(x => x !== p);
+    if (CASE && CASE.id === p.caseId) FILES = await caseFiles(p.caseId);
+  } catch (e) { p.state = "err"; }
+  if ($("#in_cam") && CASE && CASE.id === p.caseId) drawDoc(p.no);
+}
+function retry(id) { const p = pending.find(x => x.id === id); if (!p) return; p.state = "wait"; chain = chain.then(() => save(p)); drawDoc(p.no); }
+
+/* ---------- viewer ---------- */
+function viewFile(no, id) {
+  const r = FILES.find(f => f.id === id); if (!r) return;
+  revokeThumbs();
+  const u = URL.createObjectURL(r.blob); thumbUrls.push(u);
+  openLayer(`<div class="viewer"><div class="img">${r.ext === "pdf" ? `<a class="btn" href="${u}" target="_blank">باز کردن PDF</a>` : `<img src="${u}" alt="">`}</div>
+    <div class="acts"><button class="btn" id="v_back">بازگشت</button>${r.ext !== "pdf" ? `<button class="btn" id="v_crop">برش و چرخش</button>` : ""}<button class="btn danger" id="v_del">حذف</button></div></div>`);
+  $("#v_back").onclick = () => drawDoc(no);
+  const vc = $("#v_crop");
+  if (vc) vc.onclick = async () => {
+    const nb = await cropImage(r.blob, "edit");
+    if (!nb) return;
+    r.blob = nb; await putFile(r); FILES = await caseFiles(CASE.id); viewFile(no, id);
+  };
+  $("#v_del").onclick = async () => {
+    if (!confirm("این تصویر از پرونده خارج شود؟")) return;
+    r.removed = true; r.removedAt = Date.now(); await putFile(r);
+    FILES = await caseFiles(CASE.id); drawDoc(no);
+  };
+}
+
+/* ---------- crop ---------- */
+async function blobToCanvas(blob) {
+  let bmp;
+  try { bmp = await createImageBitmap(blob, {imageOrientation: "from-image"}); }
+  catch (e) { bmp = await createImageBitmap(blob); }
+  const max = 2400, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+function cropImage(blob, mode) { // resolves a JPEG blob, or null when skipped/cancelled
+  return new Promise(async resolve => {
+    let src;
+    try { src = await blobToCanvas(blob); } catch (e) { return resolve(null); }
+    const root = document.createElement("div");
+    root.className = "crop"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "برش تصویر");
+    root.innerHTML = `<div class="top">برش و چرخش: گوشه‌ها را بکشید</div><div class="stage"></div>
+      <div class="acts"><button class="btn" id="c_rot">چرخش ۹۰ درجه</button><button class="btn" id="c_reset">کل تصویر</button>
+      <button class="btn" id="c_skip">${mode === "new" ? "بدون برش" : "انصراف"}</button><button class="btn primary" id="c_ok">ذخیره</button></div>`;
+    document.body.appendChild(root);
+    const stage = root.querySelector(".stage");
+    let s = 1, box = {x: 0, y: 0, w: 0, h: 0}, view, boxEl;
+    function build() {
+      stage.innerHTML = "";
+      const sw = stage.clientWidth - 16, sh = stage.clientHeight - 16;
+      s = Math.min(sw / src.width, sh / src.height);
+      view = document.createElement("div"); view.className = "wrap2";
+      view.style.width = Math.round(src.width * s) + "px"; view.style.height = Math.round(src.height * s) + "px";
+      const cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
+      cv.style.width = "100%"; cv.style.height = "100%"; cv.getContext("2d").drawImage(src, 0, 0);
+      view.appendChild(cv);
+      boxEl = document.createElement("div"); boxEl.className = "box";
+      for (const h of ["tl", "tr", "bl", "br"]) { const e = document.createElement("div"); e.className = "h"; e.dataset.h = h; boxEl.appendChild(e); }
+      view.appendChild(boxEl); stage.appendChild(view);
+      const W = view.clientWidth, H = view.clientHeight, m = Math.min(W, H) * 0.06;
+      box = {x: m, y: m, w: W - 2 * m, h: H - 2 * m};
+      place();
+    }
+    function place() {
+      boxEl.style.left = box.x + "px"; boxEl.style.top = box.y + "px"; boxEl.style.width = box.w + "px"; boxEl.style.height = box.h + "px";
+      const hs = boxEl.children, pos = {tl: [0, 0], tr: [1, 0], bl: [0, 1], br: [1, 1]};
+      for (const e of hs) { const [fx, fy] = pos[e.dataset.h]; e.style.left = (fx * 100) + "%"; e.style.top = (fy * 100) + "%"; }
+    }
+    let drag = null;
+    stage.addEventListener("pointerdown", e => {
+      if (!boxEl || !boxEl.contains(e.target)) return;
+      drag = {h: e.target.dataset && e.target.dataset.h || "move", sx: e.clientX, sy: e.clientY, b: {...box}};
+      stage.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    stage.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const W = view.clientWidth, H = view.clientHeight, MIN = 50, dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, b = drag.b;
+      let x1 = b.x, y1 = b.y, x2 = b.x + b.w, y2 = b.y + b.h;
+      if (drag.h === "move") {
+        const nx = Math.min(Math.max(0, b.x + dx), W - b.w), ny = Math.min(Math.max(0, b.y + dy), H - b.h);
+        x1 = nx; y1 = ny; x2 = nx + b.w; y2 = ny + b.h;
+      } else {
+        if (drag.h.includes("l")) x1 = Math.min(Math.max(0, b.x + dx), x2 - MIN);
+        if (drag.h.includes("r")) x2 = Math.max(Math.min(W, b.x + b.w + dx), x1 + MIN);
+        if (drag.h.includes("t")) y1 = Math.min(Math.max(0, b.y + dy), y2 - MIN);
+        if (drag.h.includes("b")) y2 = Math.max(Math.min(H, b.y + b.h + dy), y1 + MIN);
+      }
+      box = {x: x1, y: y1, w: x2 - x1, h: y2 - y1}; place();
+    });
+    const end = () => { drag = null; };
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    const finish = v => { root.remove(); resolve(v); };
+    root.querySelector("#c_skip").onclick = () => finish(null);
+    root.querySelector("#c_reset").onclick = build;
+    root.querySelector("#c_rot").onclick = () => {
+      const r = document.createElement("canvas"); r.width = src.height; r.height = src.width;
+      const g = r.getContext("2d"); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0);
+      src = r; build();
+    };
+    root.querySelector("#c_ok").onclick = () => {
+      const sx = Math.round(box.x / s), sy = Math.round(box.y / s), sw = Math.max(1, Math.round(box.w / s)), sh = Math.max(1, Math.round(box.h / s));
+      const out = document.createElement("canvas"); out.width = sw; out.height = sh;
+      out.getContext("2d").drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+      out.toBlob(b => finish(b), "image/jpeg", 0.9);
+    };
+    requestAnimationFrame(build);
+  });
+}
+
+/* ---------- export ---------- */
+function exportZip() {
+  const live = FILES.filter(f => !f.removed);
+  if (!live.length) return toast("هنوز فایلی در این پرونده نیست");
+  const m = countsFrom(FILES);
+  const gaps = DOCS.filter(d => vis(d, CASE)).map(d => ({d, n: (m[d.no] || []).length})).filter(x => x.d.kind === "req" && docStatus(x.d, x.n) !== "ok");
+  const later = DOCS.filter(d => vis(d, CASE) && d.kind === "sys" && !(m[d.no] || []).length);
+  const last = CASE.lastExport || 0;
+  const fresh = live.filter(f => (f.created || 0) > last);
+  const list = (gaps.length ? `<div class="muted">مدارک ضروری که هنوز دریافت نشده یا ناقص‌اند (بدون آن‌ها ذخیره می‌شود):</div>
+    <ul class="miss">${gaps.map(x => `<li>${fa(baseOf(x.d))}. ${esc(x.d.title)}${x.n ? " (" + fa(x.n) + " از " + fa(x.d.min) + ")" : ""}</li>`).join("")}</ul>` : `<div class="muted">همه‌ی مدارک ضروری کامل است.</div>`)
+    + (later.length ? `<div class="muted" style="margin-top:8px">این‌ها را از سامانه روی کامپیوتر به همان پوشه اضافه کنید و نام فایل را با این شروع کنید:</div>
+    <ul class="miss">${later.map(d => `<li><bdi>${esc(futureName(d))}</bdi></li>`).join("")}</ul>` : "");
+  const dir = DIR_OK();
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="ذخیره‌ی پرونده">
+    <b style="font-size:15.5px">ذخیره‌ی پرونده</b>${list}
+    <div class="muted">می‌توانید هر زمان ذخیره کنید و بعداً با مدارک جدید دوباره ذخیره کنید. فایل‌هایی که قبلاً در همان پوشه ذخیره شده‌اند دوباره نوشته نمی‌شوند.</div>
+    ${dir ? `${baseNote()}<button class="btn primary block" id="z_dir">ذخیره در پوشه (${fa(live.length)} فایل)</button>${lsGet("baseName") ? `<button class="btn small block" id="z_chg">انتخاب پوشه‌ی دیگر</button>` : ""}`
+      : `<div class="muted">این مرورگر ذخیره‌ی مستقیم در پوشه را پشتیبانی نمی‌کند. برای ذخیره در پوشه برنامه را در کروم اندروید باز کنید.</div>`}
+    <button class="btn${dir ? "" : " primary"} block" id="z_all">ساخت ZIP (${fa(live.length)} فایل)</button>
+    ${last && fresh.length ? `<button class="btn block" id="z_new">ZIP فقط فایل‌های جدید از آخرین ذخیره‌ی تأییدشده (${fa(fresh.length)} فایل)</button>` : ""}
+    ${last && !fresh.length ? `<div class="muted">از آخرین ذخیره‌ی تأییدشده تصویر جدیدی اضافه نشده است.</div>` : ""}
+    <button class="btn block" id="z_x">بستن</button></div></div>`);
+  $("#z_x").onclick = closeLayer;
+  $("#z_all").onclick = () => buildZip(live);
+  const zn = $("#z_new"); if (zn) zn.onclick = () => buildZip(fresh);
+  const zd = $("#z_dir"); if (zd) zd.onclick = () => saveToFolder(live).catch(e => askFolder(live, undefined, "خطای غیرمنتظره", String(e && e.stack || e)));
+  const zc = $("#z_chg"); if (zc) zc.onclick = () => saveToFolder(live, undefined, true);
+}
+async function buildZip(chosen, after) {
+  const sel = chosen.slice().sort(byDoc);
+  toast("در حال ساخت ZIP…");
+  const folder = folderOf(CASE), builtAt = Date.now();
+  let blob;
+  try { blob = await makeZip(sel.map(r => ({name: `${folder}/${fileName(r)}`, blob: r.blob}))); }
+  catch (e) { return zipFailed(after); }
+  const n = (CASE.exportCount || 0) + 1;
+  const zipName = folder + (n > 1 ? "_" + n : "") + ".zip";
+  const mb = (blob.size / 1048576).toFixed(1);
+  const canShare = (() => { try { return navigator.canShare && navigator.canShare({files: [new File([blob], zipName, {type: "application/zip"})]}); } catch (e) { return false; } })();
+  const u = URL.createObjectURL(blob);
+  const done = () => { setTimeout(() => URL.revokeObjectURL(u), 60000); closeLayer(); if (after) after(); };
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="خروجی">
+    <b style="font-size:15.5px">ZIP آماده است</b>
+    <div class="muted">${fa(sel.length)} فایل، حدود ${fa(mb)} مگابایت. داخل ZIP یک پوشه با این نام است و فایل‌ها شماره‌دار هستند. اگر بعداً ZIP دیگری بسازید، پوشه‌ی هر دو همنام است و می‌توانید فایل‌ها را در یک پوشه روی کامپیوتر ادغام کنید.</div>
+    <div class="card" dir="auto" style="word-break:break-all">${esc(zipName)}</div>
+    <a class="btn primary block" id="dl" href="${u}" download="${esc(zipName)}">ذخیره در گوشی (پوشه‌ی Downloads)</a>
+    ${canShare ? `<button class="btn block" id="sh">ارسال با پیام‌رسان یا برنامه‌ی دیگر</button>` : ""}
+    <div class="muted">تا وقتی ذخیره شدن ZIP را تأیید نکنید، این پرونده «ذخیره‌شده» حساب نمی‌شود.</div>
+    <div class="info stack" id="cf" hidden>
+      <b>ZIP ذخیره شد؟</b>
+      <div>فایل <bdi>${esc(zipName)}</bdi> را در Downloads (یا مقصدی که انتخاب کردید) پیدا کنید و باز کنید. حجمش باید حدود ${fa(mb)} مگابایت باشد.</div>
+      <button class="btn primary block" id="cf_yes">بله، فایل را دیدم و باز می‌شود</button>
+      <button class="btn block" id="cf_no">نه، دوباره تلاش می‌کنم</button>
+    </div>
+    <button class="btn block" id="x">بستن</button></div></div>`);
+  const showCf = () => { const c = $("#cf"); if (c) { c.hidden = false; c.scrollIntoView({block: "nearest"}); } };
+  $("#dl").addEventListener("click", () => setTimeout(showCf, 700));
+  $("#x").onclick = done;
+  $("#cf_no").onclick = () => { $("#cf").hidden = true; toast("دوباره ذخیره یا ارسال کنید"); };
+  $("#cf_yes").onclick = async () => {
+    CASE.lastExport = builtAt; CASE.exportCount = n; await putCase(CASE);
+    toast("ثبت شد: این ZIP ذخیره‌شده است"); done();
+  };
+  const sh = $("#sh");
+  if (sh) sh.onclick = () => navigator.share({files: [new File([blob], zipName, {type: "application/zip"})], title: zipName})
+    .then(showCf).catch(e => toast(e && e.name === "AbortError" ? "ارسال لغو شد" : "ارسال انجام نشد"));
+}
+function zipFailed(after) {
+  const dir = DIR_OK();
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="خطای ZIP">
+    <b style="font-size:15.5px">ساخت ZIP انجام نشد</b>
+    <div class="warn">احتمالاً حافظه‌ی گوشی برای ساخت ZIP کافی نیست. پرونده‌ی شما دست‌نخورده است.</div>
+    ${dir ? `<div class="muted">می‌توانید فایل‌ها را مستقیم در یک پوشه ذخیره کنید. این روش فایل‌ها را یکی‌یکی می‌نویسد و حافظه‌ی کمتری می‌گیرد.</div>
+      <button class="btn primary block" id="f_dir">ذخیره‌ی مستقیم در پوشه</button>`
+      : `<div class="muted">این مرورگر ذخیره‌ی مستقیم در پوشه را پشتیبانی نمی‌کند. برنامه‌های دیگر گوشی را ببندید و دوباره امتحان کنید، یا برنامه را در کروم اندروید باز کنید.</div>`}
+    <button class="btn block" id="f_x">بستن</button></div></div>`);
+  $("#f_x").onclick = () => { closeLayer(); if (after) after(); };
+  const d = $("#f_dir"); if (d) d.onclick = () => saveToFolder(FILES.filter(f => !f.removed), after);
+}
+
+/* ---------- direct save into a folder (File System Access API) ---------- */
+const DIR_OK = () => { try { return typeof window.showDirectoryPicker === "function" && window.isSecureContext && window.top === window; } catch (e) { return false; } };
+/* settings (kept apart from the claims database): remembers the chosen base folder */
+function kv(mode, fn) {
+  const work = new Promise((res, rej) => {
+    const r = indexedDB.open("claim-settings", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const d = r.result;
+      try { const q = fn(d.transaction("kv", mode).objectStore("kv")); q.onsuccess = () => { res(q.result); d.close(); }; q.onerror = () => { rej(q.error); d.close(); }; }
+      catch (e) { d.close(); rej(e); }
+    };
+  });
+  return Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error("settings timeout")), 700))]);
+}
+const kvGet = k => kv("readonly", st => st.get(k)).catch(() => undefined);
+const kvSet = (k, v) => kv("readwrite", st => st.put(v, k)).catch(() => {});
+const kvDel = k => kv("readwrite", st => st.delete(k)).catch(() => {});
+const BASE_NAME = "خسارت";
+const baseNote = () => { const n = lsGet("baseName"); return n
+  ? `<div class="muted">محل ذخیره: «<bdi>${esc(n)}</bdi>». اگر «${BASE_NAME}» پاک شود، خودکار دوباره ساخته می‌شود.</div>`
+  : `<div class="muted">دفعه‌ی اول یک پوشه‌ی معمولی انتخاب کنید (مثلاً Documents). برنامه خودش داخلش پوشه‌ی «${BASE_NAME}» را می‌سازد و پوشه‌ی همه‌ی پرونده‌ها را داخل آن می‌گذارد. اگر «${BASE_NAME}» را پاک کنید، دوباره ساخته می‌شود. فقط ممکن است مرورگر اجازه‌ی دسترسی را دوباره بپرسد.</div>`; };
+/* returns the base folder ("خسارت"): reuses the remembered one, asks for a new one only when needed */
+async function getBase(force) {
+  if (!force) {
+    const stored = await kvGet("baseDir");            // the folder the user picked (e.g. Documents), not "خسارت" itself
+    if (stored) {
+      const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("permission timeout")), ms))]);
+      try {
+        let perm = await lim(stored.queryPermission({mode: "readwrite"}), 1500);
+        if (perm !== "granted") perm = await lim(stored.requestPermission({mode: "readwrite"}), 8000);
+        if (perm === "granted") { await lim(stored.entries().next(), 1500); return {root: stored, fresh: false}; } // also proves the folder still exists
+      } catch (e) {}
+      // remembered folder is gone/unusable: forget it and ask again with a fresh tap (the picker needs one)
+      await kvDel("baseDir"); lsSet("baseName", "");
+      const err = new Error("stale folder"); err.name = "StaleFolder"; throw err;
+    }
+  }
+  const root = await window.showDirectoryPicker({mode: "readwrite", id: "claim-archive"}); // opens straight away when force=true (fresh tap)
+  await kvSet("baseDir", root);
+  lsSet("baseName", root.name === BASE_NAME ? BASE_NAME : root.name + " ← " + BASE_NAME);
+  return {root, fresh: true};
+}
+/* "خسارت" is (re)created inside the picked folder on every save, so deleting it is harmless */
+async function ensureBase(root) {
+  if (root.name === BASE_NAME) return root;
+  try { return await root.getDirectoryHandle(BASE_NAME, {create: true}); }
+  catch (e) { if (e && e.name === "TypeError") return await root.getDirectoryHandle("khesarat", {create: true}); throw e; }
+}
+function askFolder(chosen, after, msg, err) {
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="انتخاب پوشه">
+    <b style="font-size:15.5px">پوشه‌ی ذخیره را انتخاب کنید</b>
+    <div class="warn">${esc(msg)}</div>
+    <div class="muted">یک پوشه‌ی معمولی مثل Documents انتخاب کنید و «استفاده از این پوشه» را بزنید. برنامه خودش داخلش «${BASE_NAME}» را می‌سازد.</div>
+    ${err ? `<div class="card" dir="ltr" style="word-break:break-all;font-size:11px">${esc(err)}</div>` : ""}
+    <button class="btn primary block" id="a_pick">انتخاب پوشه</button>
+    <button class="btn block" id="a_x">بستن</button></div></div>`);
+  $("#a_pick").onclick = () => saveToFolder(chosen, after, true);
+  $("#a_x").onclick = () => { closeLayer(); if (after) after(); };
+}
+async function saveToFolder(chosen, after, force) {
+  const sel = chosen.slice().sort(byDoc);
+  if (!sel.length) return toast("فایلی برای ذخیره نیست");
+  const folder = folderOf(CASE), startedAt = Date.now(), bad = [];
+  let base = null, dir = null, lastErr = "", g, wrote = 0, skipped = 0;
+  const errText = e => ((e && e.name) || "Error") + ": " + ((e && e.message) || "");
+  toast("در حال باز کردن انتخاب پوشه…");
+  const t0 = Date.now();
+  try { g = await getBase(force); }
+  catch (e) {
+    // a real cancel takes time; an instant AbortError means the browser refused to open the picker
+    if (e && e.name === "AbortError" && Date.now() - t0 > 1500) return;
+    if (e && e.name === "StaleFolder") return askFolder(chosen, after, "پوشه‌ی ذخیره‌ی قبلی پیدا نشد یا دسترسی‌اش قطع شده است. دوباره انتخاب کنید.", "");
+    return askFolder(chosen, after, "باز کردن انتخاب‌گر پوشه انجام نشد. دوباره روی «انتخاب پوشه» بزنید.", errText(e));
+  }
+  try { base = await ensureBase(g.root); dir = await base.getDirectoryHandle(folder, {create: true}); }
+  catch (e) {
+    lastErr = errText(e);
+    if (!g.fresh) {                                     // remembered folder is gone or no longer accessible
+      await kvDel("baseDir"); lsSet("baseName", "");
+      return askFolder(chosen, after, "پوشه‌ی ذخیره‌ی قبلی پیدا نشد یا دسترسی‌اش قطع شده است.", lastErr);
+    }
+    dir = null;
+  }
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="ذخیره در پوشه">
+    <b style="font-size:15.5px">در حال ذخیره در پوشه…</b><div class="row"><div class="spin"></div><div id="pg">۰ از ${fa(sel.length)}</div></div>
+    <div class="muted">این صفحه را نبندید تا کار تمام شود.</div></div></div>`);
+  for (let i = 0; i < sel.length; i++) {
+    const r = sel[i], pg = $("#pg"); if (pg) pg.textContent = `${fa(i)} از ${fa(sel.length)}`;
+    try {
+      if (!dir) throw new Error(lastErr || "پوشه ساخته نشد");
+      let name = fileName(r);
+      const plain = `${pad(baseOf(DOC(r.no)))}-doc${DOC(r.no).vi > 1 ? "-v" + DOC(r.no).vi : ""}_${r.k}.${r.ext}`; // simple ASCII name, used if the browser rejects the normal one
+      const getH = async opts => {
+        try { return await dir.getFileHandle(name, opts); }
+        catch (e) { if (e && e.name === "TypeError" && name !== plain) { name = plain; return await dir.getFileHandle(name, opts); } throw e; }
+      };
+      let existing = null;
+      try { existing = await (await getH()).getFile(); } catch (e) { existing = null; }
+      if (existing && existing.size === r.blob.size) { skipped++; continue; } // already saved earlier: leave it, don't rewrite
+      if (existing) { try { await dir.removeEntry(name); } catch (e) {} } // changed (e.g. cropped): replace
+      const fh = await getH({create: true});
+      const w = await fh.createWritable(); await w.write(r.blob); await w.close();
+      const back = await fh.getFile();
+      if (back.size !== r.blob.size) throw new Error("اندازه‌ی فایل بعد از نوشتن فرق دارد");
+      wrote++;
+    } catch (e) { const em = ((e && e.name) || "Error") + ": " + ((e && e.message) || ""); bad.push({r, em}); lastErr = em; }
+  }
+  const finish = () => { closeLayer(); if (after) after(); };
+  if (!bad.length) {
+    CASE.lastExport = startedAt; await putCase(CASE);
+    openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="ذخیره شد">
+      <b style="font-size:15.5px">ذخیره‌ی پوشه کامل شد</b>
+      <div class="okbox">${fa(wrote)} فایل جدید در پوشه‌ی <bdi>${esc(folder)}</bdi> داخل «${esc(base ? base.name : BASE_NAME)}» نوشته و اندازه‌ی هر کدام بررسی شد.${skipped ? ` ${fa(skipped)} فایل از قبل در پوشه بود و دست نخورد.` : ""}</div>
+      <div class="muted">دفعه‌ی بعد هم خودکار در همین پوشه ذخیره می‌شود.</div>
+      <button class="btn primary block" id="r_x">بستن</button></div></div>`);
+    $("#r_x").onclick = finish;
+  } else {
+    openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="خطا">
+      <b style="font-size:15.5px">ذخیره کامل نشد</b>
+      <div class="warn">${fa(bad.length)} فایل از ${fa(sel.length)} نوشته یا تأیید نشد. این پرونده «ذخیره‌شده» ثبت نشد.</div>
+      <div class="muted">جای خالی گوشی را بررسی کنید. اگر مشکل ادامه داشت، «دوباره تلاش» را بزنید و پوشه‌ی دیگری انتخاب کنید.</div>
+      <div class="muted">فایل‌هایی که ذخیره نشدند:</div>
+      <ul class="miss">${bad.map(x => `<li>مدرک ${fa(baseOf(DOC(x.r.no)))}: ${esc(DOC(x.r.no).title)}، فایل شماره‌ی ${fa(x.r.k)}</li>`).join("")}</ul>
+      <div class="card" dir="ltr" style="word-break:break-all;font-size:11px">${esc(lastErr)}</div>
+      <div class="muted">«دوباره تلاش» فقط همین فایل‌ها را می‌نویسد و بقیه دست نمی‌خورند.</div>
+      <button class="btn primary block" id="r_retry">دوباره تلاش</button>
+      <button class="btn block" id="r_x">بستن</button></div></div>`);
+    $("#r_x").onclick = finish;
+    $("#r_retry").onclick = () => saveToFolder(chosen, after);
+  }
+}
+
+/* ---------- delete case (confirmed backup first, queue-safe) ---------- */
+async function startDelete(c) {
+  CASE = c; FILES = await caseFiles(c.id);
+  drawDelete();
+}
+const isSafeToDelete = (c, files) => {
+  const live = files.filter(f => !f.removed), last = c.lastExport || 0;
+  return !pending.some(p => p.caseId === c.id) && (live.length === 0 || (last > 0 && !live.some(f => (f.created || 0) > last)));
+};
+function drawDelete() {
+  const c = CASE, live = FILES.filter(f => !f.removed), last = c.lastExport || 0;
+  const fresh = live.filter(f => (f.created || 0) > last);
+  const pend = pending.filter(p => p.caseId === c.id);
+  const pendErr = pend.filter(p => p.state === "err").length, pendWait = pend.length - pendErr;
+  const safe = isSafeToDelete(c, FILES);
+  const lines = [];
+  if (!last && live.length) lines.push("هنوز ذخیره‌ی تأییدشده‌ای (ZIP یا پوشه) برای این پرونده ثبت نشده است.");
+  else if (fresh.length) lines.push(`${fa(fresh.length)} فایل بعد از آخرین ذخیره‌ی تأییدشده اضافه شده است.`);
+  if (pendWait) lines.push(`${fa(pendWait)} عکس هنوز در حال ذخیره شدن است.`);
+  if (pendErr) lines.push(`${fa(pendErr)} عکس ذخیره نشده و با حذف از بین می‌رود.`);
+  const status = safe
+    ? `<div class="okbox">${live.length ? "همه‌ی فایل‌ها در یک ذخیره‌ی تأییدشده (ZIP یا پوشه) هستند. قبل از حذف مطمئن شوید آن فایل به کامپیوتر یا جای امن رسیده." : "این پرونده فایلی ندارد."}</div>`
+    : `<div class="warn">${lines.join("<br>")}<br>با حذف، این فایل‌ها برای همیشه از بین می‌روند.</div>`;
+  openLayer(`<div class="sheet-bg"><div class="sheet stack" role="dialog" aria-label="حذف پرونده">
+    <b style="font-size:15.5px">حذف پرونده</b>
+    <div class="card"><b>${esc(c.culprit)} و ${esc(c.victim)}</b>${metaLines(c)}<div class="muted">${fa(live.length)} فایل</div></div>
+    <div class="muted">با حذف، پرونده و همه‌ی فایل‌هایش از این گوشی پاک می‌شود و قابل بازگشت نیست. ZIP فقط بعد از تأیید شما «ذخیره‌شده» حساب می‌شود.</div>
+    ${status}
+    ${live.length && DIR_OK() ? `${baseNote()}<button class="btn primary block" id="d_dir">${safe ? "ذخیره‌ی دوباره در پوشه" : "ذخیره در پوشه قبل از حذف"}</button>` : ""}
+    ${live.length ? `<button class="btn${DIR_OK() ? "" : " primary"} block" id="d_zip">${safe ? "ساخت دوباره‌ی ZIP" : "ساخت و ذخیره‌ی ZIP قبل از حذف"}</button>` : ""}
+    ${safe ? "" : `<label class="opt"><input type="checkbox" id="d_ok">می‌دانم، بدون ذخیره‌ی کامل هم حذف شود</label>`}
+    <button class="btn danger block" id="d_go" ${safe ? "" : "disabled"}>حذف نهایی پرونده</button>
+    <button class="btn block" id="d_x">انصراف</button></div></div>`);
+  $("#d_x").onclick = () => { closeLayer(); if (location.hash.startsWith("#/case/")) drawCase(); };
+  const z = $("#d_zip"); if (z) z.onclick = () => buildZip(live, drawDelete);
+  const dd = $("#d_dir"); if (dd) dd.onclick = () => saveToFolder(live, drawDelete);
+  const ok = $("#d_ok"); if (ok) ok.onchange = e => { $("#d_go").disabled = !e.target.checked; };
+  $("#d_go").onclick = async () => {
+    const forced = !!($("#d_ok") && $("#d_ok").checked), btn = $("#d_go");
+    btn.disabled = true; btn.textContent = "در حال تکمیل ذخیره‌ی عکس‌ها…";
+    await chain; // let queued photo saves finish before touching the database
+    FILES = await caseFiles(c.id);
+    if (!forced && !isSafeToDelete(c, FILES)) { drawDelete(); return toast("وضعیت پرونده تغییر کرد. دوباره بررسی کنید"); }
+    const lost = pending.filter(p => p.caseId === c.id).length;
+    if (!confirm(lost ? `${fa(lost)} عکس هنوز ذخیره نشده و با حذف از بین می‌رود. پرونده برای همیشه حذف شود؟` : "پرونده برای همیشه حذف شود؟")) { drawDelete(); return; }
+    DELETING.add(c.id);
+    pending = pending.filter(p => p.caseId !== c.id);
+    try { await removeCase(c.id); }
+    catch (e) { DELETING.delete(c.id); drawDelete(); return toast("حذف انجام نشد. دوباره تلاش کنید"); }
+    DELETING.delete(c.id);
+    CASE = null; FILES = []; closeLayer();
+    toast("پرونده حذف شد");
+    if (location.hash === "#/case/" + encodeURIComponent(c.id)) location.hash = "#/"; else renderHome();
+  };
+}
+/* files whose case no longer exists (e.g. interrupted delete) are removed; only keys are read, no photos are loaded */
+async function cleanOrphans() {
+  const ids = new Set(await req((await store("cases")).getAllKeys()));
+  const tx = await dbTx("files", "readwrite");
+  await new Promise((res, rej) => {
+    const fs = tx.objectStore("files"), cur = fs.index("byCase").openKeyCursor();
+    cur.onsuccess = () => { const c = cur.result; if (c) { if (!ids.has(c.key)) fs.delete(c.primaryKey); c.continue(); } };
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  });
+}
+async function removeCase(id) {
+  const tx = await dbTx(["cases", "files"], "readwrite");
+  await new Promise((res, rej) => {
+    tx.objectStore("cases").delete(id);
+    const fs = tx.objectStore("files"), cur = fs.index("byCase").openKeyCursor(IDBKeyRange.only(id));
+    cur.onsuccess = () => { const c = cur.result; if (c) { fs.delete(c.primaryKey); c.continue(); } };
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  });
+}
+
+route();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
